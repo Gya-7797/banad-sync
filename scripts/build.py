@@ -4,8 +4,8 @@
 
 规则映射：
   - 纯 IP              -> ip_cidr: 'x.x.x.x/32'
-  - '*.xxx.com' 开头通配 -> domain_suffix: '.xxx.com'
-  - 'xxx.com' 裸域名     -> domain_suffix: '.xxx.com'
+  - '*.xxx.com' 开头通配 -> domain_suffix: 'xxx.com' (不加前导点)
+  - 'xxx.com' 裸域名     -> domain_suffix: 'xxx.com'
   - 中间/内部带 '*' 的条目 -> domain_regex ( '*'->'.*', '.'->'\\.' )
 """
 import json
@@ -41,9 +41,9 @@ def convert(yaml_path: str, json_path: str) -> None:
                 regexes.add(pat)
                 continue
 
-            # 开头 * 或普通域名 -> suffix
-            s = val.lstrip("*")
-            suffixes.add("." + s if not s.startswith(".") else s)
+            # 开头 * 或普通域名 -> suffix（不加前导点，避免 sing-box 匹配 bug）
+            s = val.lstrip("*").lstrip(".")
+            suffixes.add(s)
 
     rules = []
     if suffixes:
